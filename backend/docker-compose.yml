@@ -1,0 +1,37 @@
+# Local dev / Hostinger single-host deploy.
+# Runs the backend + reuses the host's docker socket so it can spawn user
+# containers on the same host. For multi-host you'd swap this for a proper
+# orchestrator (Nomad / Fly Machines / k3s).
+version: "3.9"
+
+services:
+  backend:
+    build: .
+    image: mobile-terminal-backend:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - RUNTIME_MODE=docker
+      - DOCKER_IMAGE=mobile-terminal-shell:local
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/mobile-terminal/users:/var/lib/mobile-terminal/users
+      - ./data:/data
+    ports:
+      - "8080:8080"
+    depends_on:
+      - shell-image
+
+  # One-shot that just ensures the shell image exists locally. It "exits" but
+  # leaves the image cached so `docker run` from the backend is instant.
+  shell-image:
+    build:
+      context: .
+      dockerfile: Dockerfile.shell
+    image: mobile-terminal-shell:local
+    command: ["true"]
+    restart: "no"
+
+networks:
+  default:
+    name: mt-user-net

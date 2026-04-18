@@ -1,4 +1,5 @@
-# iOS build & signing pipeline for MobileTerminal (SwiftUI + Tuist).
+# iOS build & signing pipeline for NexaTerm (SwiftUI + Tuist).
+# Xcode target name is "MobileTerminal" (internal code identifier).
 #
 # Produces a signed IPA as a workflow artifact. Optionally uploads to
 # TestFlight when App Store Connect API secrets are configured.

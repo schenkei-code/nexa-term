@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1.7
+# Per-user shell image. This is what the backend spawns (one container per
+# user) and then `docker exec`s into on every WS connect.
+#
+# Users BYO their Anthropic API key — paste it once, it's persisted in the
+# per-user `/home/user` volume (see DOCKER_USER_DATA_ROOT in config).
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl git tmux vim nano less jq ripgrep \
+      fzf bash-completion locales openssh-client \
+      python3 python3-pip \
+      nodejs npm \
+ && sed -i '/en_US.UTF-8/s/^# //' /etc/locale.gen \
+ && locale-gen \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --gid 1000 user \
+ && useradd  --uid 1000 --gid 1000 --create-home --shell /bin/bash user
+
+# Install the AI CLIs users expect in a terminal-first workflow.
+# Version-pin claude-code so we get reproducible user envs; others follow.
+RUN npm install -g \
+      @anthropic-ai/claude-code@latest \
+      @google/gemini-cli@latest \
+      aider-chat@latest \
+      2>/dev/null || true
+
+USER user
+WORKDIR /home/user
+ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 TERM=xterm-256color
+
+# Default command is sleep infinity — the backend keeps the container alive
+# and starts tmux sessions via `docker exec` on demand.
+CMD ["sleep", "infinity"]

@@ -1,4 +1,4 @@
-# Secrets & GitHub Setup for Mobile Terminal CI
+# Secrets & GitHub Setup for NexaTerm CI
 
 This document lists every secret you must configure in **Settings → Secrets
 and variables → Actions** for the `ios.yml` and `android.yml` workflows to
@@ -44,7 +44,7 @@ trailing newline if you can help it).
 4. **Create a Provisioning Profile** at
    [developer.apple.com/account/resources/profiles](https://developer.apple.com/account/resources/profiles):
    - Type: **iOS App Development**
-   - App ID: `com.schenkei.mobileterminal`
+   - App ID: `com.schenkei.nexaterm`
    - Select the certificate from step 1
    - Select the devices you want to install on (add their UDIDs first at
      **Devices** — for a free Apple ID this flow still works, but the
@@ -108,7 +108,7 @@ for TestFlight; `development` stays for sideload.
 ```bash
 keytool -genkeypair -v \
   -keystore release.keystore \
-  -alias mobileterminal \
+  -alias nexaterm \
   -keyalg RSA -keysize 4096 -validity 10000 \
   -storepass 'your-store-password' \
   -keypass  'your-key-password' \

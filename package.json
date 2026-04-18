@@ -1,0 +1,16 @@
+{
+  "name": "nexa-terminal-go",
+  "version": "0.1.0-alpha",
+  "private": true,
+  "description": "Native SSH + Mosh client for iOS, iPadOS and Android with first-class AI-CLI stream-json rendering.",
+  "workspaces": [
+    "packages/*",
+    "backend"
+  ],
+  "scripts": {
+    "build": "echo 'Native projects build via Xcode / Gradle. See apps/mobile/README.md'",
+    "shared:build": "cd packages/shared && npm run build"
+  },
+  "author": "Dominik Schenkel",
+  "license": "MIT"
+}

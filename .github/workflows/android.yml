@@ -1,4 +1,5 @@
-# Android build & signing pipeline for MobileTerminal (Jetpack Compose).
+# Android build & signing pipeline for NexaTerm (Jetpack Compose).
+# Gradle rootProject name is "MobileTerminal" (internal code identifier).
 #
 # Produces both a Play Store bundle (.aab) and a sideload APK (.apk).
 # Both artifacts are signed with the release keystore.

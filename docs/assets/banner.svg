@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="NexaTerminal Go">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0B12"/>
+      <stop offset="100%" stop-color="#131326"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7C3AED">
+        <animate attributeName="stop-color" values="#7C3AED;#A78BFA;#22D3EE;#7C3AED" dur="6s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#22D3EE">
+        <animate attributeName="stop-color" values="#22D3EE;#F472B6;#7C3AED;#22D3EE" dur="6s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <linearGradient id="title" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E9D5FF"/>
+      <stop offset="50%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="360" fill="url(#bg)"/>
+
+  <!-- Accent bar animated -->
+  <rect x="0" y="0" width="1200" height="4" fill="url(#accent)"/>
+  <rect x="0" y="356" width="1200" height="4" fill="url(#accent)"/>
+
+  <!-- Window chrome -->
+  <g transform="translate(60, 60)">
+    <rect x="0" y="0" width="1080" height="240" rx="16" fill="#0F0F1C" stroke="#26263F" stroke-width="1"/>
+    <circle cx="24" cy="24" r="7" fill="#FF5F56"/>
+    <circle cx="48" cy="24" r="7" fill="#FFBD2E"/>
+    <circle cx="72" cy="24" r="7" fill="#27C93F"/>
+    <text x="540" y="30" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#5B5B7A">nexa-terminal-go · tmux:claude</text>
+
+    <!-- Title -->
+    <text x="40" y="100" font-family="ui-sans-serif, -apple-system, system-ui, Segoe UI, Roboto, sans-serif" font-size="56" font-weight="800" fill="url(#title)" filter="url(#glow)">NexaTerminal Go</text>
+    <text x="42" y="132" font-family="ui-sans-serif, -apple-system, system-ui, Segoe UI, Roboto, sans-serif" font-size="16" fill="#8B8BB5">SSH · Mosh · stream-json · iOS 26 · Android 16</text>
+
+    <!-- Prompt line -->
+    <text x="40" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#7C3AED">user@nox</text>
+    <text x="130" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#5B5B7A">:</text>
+    <text x="140" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#22D3EE">~/project</text>
+    <text x="230" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#5B5B7A">$</text>
+    <text x="250" y="180" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#E9D5FF">claude --output-format stream-json</text>
+
+    <!-- Typed command animated cursor -->
+    <rect x="605" y="166" width="9" height="18" fill="#22D3EE">
+      <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.45;0.5;0.95;1" dur="1s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- Output cards -->
+    <g transform="translate(40, 198)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">
+      <rect x="0" y="0" width="240" height="24" rx="6" fill="#1A1A2E" stroke="#2F2F52" stroke-width="1"/>
+      <circle cx="14" cy="12" r="3" fill="#A78BFA"/>
+      <text x="26" y="16" fill="#C4B5FD">tool_use · Read</text>
+
+      <rect x="254" y="0" width="240" height="24" rx="6" fill="#1A1A2E" stroke="#2F2F52" stroke-width="1"/>
+      <circle cx="268" cy="12" r="3" fill="#22D3EE"/>
+      <text x="280" y="16" fill="#A5F3FC">tool_result · ok</text>
+
+      <rect x="508" y="0" width="240" height="24" rx="6" fill="#1A1A2E" stroke="#2F2F52" stroke-width="1"/>
+      <circle cx="522" cy="12" r="3" fill="#F472B6"/>
+      <text x="534" y="16" fill="#FBCFE8">assistant · text</text>
+    </g>
+  </g>
+</svg>

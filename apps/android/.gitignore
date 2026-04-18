@@ -1,0 +1,34 @@
+# Android-spezifisch, ergaenzt repo-root .gitignore.
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
+# Android Studio / IntelliJ
+*.iml
+.idea/
+local.properties
+.cxx/
+captures/
+.externalNativeBuild/
+
+# Kotlin / KSP
+.kotlin/
+**/kotlinc/
+.ksp/
+
+# Keys / Secrets
+keystore.jks
+keystore.properties
+release/*.keystore
+*.jks
+
+# Coverage
+jacoco.exec
+coverage/
+
+# Lint
+lint-report.html
+lint-results*.xml
