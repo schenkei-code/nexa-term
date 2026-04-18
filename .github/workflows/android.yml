@@ -1,0 +1,132 @@
+# Android build & signing pipeline for MobileTerminal (Jetpack Compose).
+#
+# Produces both a Play Store bundle (.aab) and a sideload APK (.apk).
+# Both artifacts are signed with the release keystore.
+#
+# Required secrets (see .github/SECRETS.md):
+#   ANDROID_KEYSTORE_BASE64    base64 of the release keystore (.jks / .keystore)
+#   ANDROID_KEYSTORE_PASSWORD  password for the keystore
+#   ANDROID_KEY_ALIAS          alias of the signing key inside the keystore
+#   ANDROID_KEY_PASSWORD       password for the key alias
+name: Android
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Assemble Release (AAB + APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    defaults:
+      run:
+        working-directory: apps/android
+        shell: bash
+
+    env:
+      ANDROID_DIR: apps/android
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34 build-tools;34.0.0'
+
+      # Repo ships without a Gradle wrapper — generate one using the system
+      # Gradle, then use ./gradlew afterwards so the cached wrapper version
+      # is authoritative.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10'
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Generate Gradle wrapper (if missing)
+        run: |
+          if [ ! -f gradlew ]; then
+            gradle wrapper --gradle-version 8.10 --distribution-type all
+          fi
+          chmod +x gradlew
+
+      # --- Signing setup ---------------------------------------------------
+      - name: Decode release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_B64:-}" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 is not set - cannot sign release build." >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/signing"
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/signing/release.keystore"
+
+      - name: Write keystore.properties
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cat > keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/signing/release.keystore
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      # --- Build -----------------------------------------------------------
+      - name: Gradle - bundleRelease (AAB for Play Store)
+        run: ./gradlew :app:bundleRelease --no-daemon --stacktrace
+
+      - name: Gradle - assembleRelease (APK for sideload)
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      # --- Artifacts -------------------------------------------------------
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: MobileTerminal-aab
+          path: ${{ env.ANDROID_DIR }}/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MobileTerminal-apk
+          path: ${{ env.ANDROID_DIR }}/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload mapping.txt (R8/ProGuard)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MobileTerminal-mapping
+          path: ${{ env.ANDROID_DIR }}/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: warn
+          retention-days: 90
+
+      # --- Cleanup ---------------------------------------------------------
+      - name: Wipe signing material
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/signing" || true
+          rm -f keystore.properties || true

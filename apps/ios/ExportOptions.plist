@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Export options for `xcodebuild -exportArchive`.
+
+  Default: `development` - produces an IPA that can be sideloaded onto the
+  registered developer devices (UDIDs listed in the provisioning profile).
+  This is what you want for personal installs using a Free or paid Apple ID.
+
+  Switch `method` to:
+    - `ad-hoc`   - broader distribution to listed UDIDs (paid Apple Developer Program).
+    - `app-store` - TestFlight / App Store submission (paid Apple Developer Program).
+
+  `teamID` is intentionally left blank: Xcode's automatic signing will use
+  the team embedded in the imported certificate + provisioning profile.
+  Replace it with your 10-char Team ID if you hit resolution errors.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>method</key>
+    <string>development</string>
+
+    <key>signingStyle</key>
+    <string>manual</string>
+
+    <key>stripSwiftSymbols</key>
+    <true/>
+
+    <key>compileBitcode</key>
+    <false/>
+
+    <key>uploadSymbols</key>
+    <true/>
+
+    <key>uploadBitcode</key>
+    <false/>
+
+    <!--
+      Optional: set to your Team ID (letters+digits, 10 chars). Leave empty
+      to let Xcode pick the team from the imported provisioning profile.
+    -->
+    <key>teamID</key>
+    <string></string>
+
+    <!--
+      If you prefer manual profile mapping, uncomment and fill in:
+
+      <key>provisioningProfiles</key>
+      <dict>
+          <key>com.schenkei.mobileterminal</key>
+          <string>MobileTerminal Development</string>
+      </dict>
+    -->
+</dict>
+</plist>
